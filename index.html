@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>دفترچه تلفن</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: Tahoma, "Segoe UI", sans-serif; }
+  body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 20px; }
+  .container { max-width: 1100px; margin: 0 auto; }
+  h1 { text-align: center; color: #fff; margin-bottom: 20px; text-shadow: 0 2px 4px rgba(0,0,0,.3); }
+  .card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.2); margin-bottom: 20px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr 1fr auto; gap: 10px; }
+  input { padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 14px; transition: border .2s; }
+  input:focus { outline: none; border-color: #667eea; }
+  button { padding: 12px 20px; border: none; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: bold; transition: transform .1s, opacity .2s; }
+  button:active { transform: scale(.97); }
+  .btn-add { background: #667eea; color: #fff; }
+  .btn-add:hover { background: #5568d3; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+  .toolbar button { flex: 1; min-width: 140px; }
+  .btn-excel { background: #217346; color: #fff; }
+  .btn-pdf { background: #d32f2f; color: #fff; }
+  .btn-vcf-all { background: #ff9800; color: #fff; }
+  .btn-vcf-selected { background: #9c27b0; color: #fff; }
+  .btn-csv { background: #00897b; color: #fff; }
+  .btn-json { background: #f57c00; color: #fff; }
+  .btn-print { background: #455a64; color: #fff; }
+  .btn-clear { background: #e53935; color: #fff; }
+  .search-box { margin-bottom: 15px; }
+  .search-box input { width: 100%; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 12px; text-align: right; border-bottom: 1px solid #eee; }
+  th { background: #f5f7fa; font-weight: bold; color: #333; }
+  tr:hover { background: #f9f9ff; }
+  .actions button { padding: 6px 10px; font-size: 12px; margin: 0 2px; }
+  .btn-del { background: #ef5350; color: #fff; }
+  .btn-edit { background: #42a5f5; color: #fff; }
+  .empty { text-align: center; padding: 40px; color: #999; }
+  .count { color: #fff; text-align: center; margin-bottom: 10px; font-weight: bold; }
+  .select-all { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .select-all label { cursor: pointer; user-select: none; }
+  .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 12px 24px; border-radius: 8px; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 1000; }
+  .toast.show { opacity: 1; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,.5); display: none; align-items: center; justify-content: center; z-index: 999; }
+  .modal.show { display: flex; }
+  .modal-content { background: #fff; padding: 25px; border-radius: 12px; width: 90%; max-width: 400px; }
+  .modal-content h3 { margin-bottom: 15px; }
+  .modal-content input { width: 100%; margin-bottom: 10px; }
+  .modal-content .modal-btns { display: flex; gap: 10px; }
+  .modal-content .modal-btns button { flex: 1; }
+  .btn-cancel { background: #bdbdbd; color: #333; }
+  .btn-save { background: #667eea; color: #fff; }
+
+  /* بخش تبدیل ورودی */
+  .convert-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.2); margin-bottom: 20px; }
+  .convert-card h3 { margin-bottom: 12px; color: #333; }
+  .convert-card .hint { color: #888; font-size: 13px; margin-bottom: 12px; line-height: 1.6; }
+  .convert-card input[type="file"] { width: 100%; padding: 10px; border: 2px dashed #bbb; border-radius: 8px; background: #fafafa; cursor: pointer; margin-bottom: 12px; }
+  .convert-card input[type="file"]:hover { border-color: #667eea; }
+  .convert-btns { display: flex; gap: 10px; flex-wrap: wrap; }
+  .convert-btns button { flex: 1; min-width: 130px; }
+  .btn-import { background: #00897b; color: #fff; }
+  .btn-convert-json { background: #f57c00; color: #fff; }
+  .btn-convert-csv { background: #00897b; color: #fff; }
+  .btn-convert-vcf { background: #ff9800; color: #fff; }
+  .btn-convert-xls { background: #217346; color: #fff; }
+  .convert-result { margin-top: 12px; font-size: 13px; padding: 10px; border-radius: 8px; display: none; }
+  .convert-result.ok { background: #e8f5e9; color: #2e7d32; display: block; }
+  .convert-result.err { background: #ffebee; color: #c62828; display: block; }
+  .error-msg { color: #e53935; font-size: 13px; margin-top: 8px; display: none; }
+
+  @media (max-width: 700px) {
+    .form-row { grid-template-columns: 1fr; }
+    table { font-size: 12px; }
+    th, td { padding: 8px; }
+  }
+  @media print {
+    body { background: #fff; padding: 0; }
+    .card, .toolbar, .search-box, .select-all, .count, h1, .actions, .form-row, .convert-card { display: none !important; }
+    .print-area { display: block !important; }
+    table { border: 1px solid #000; }
+    th, td { border: 1px solid #000; }
+  }
+  .print-area { display: none; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>📒 دفترچه تلفن</h1>
+
+  <div class="card">
+    <div class="form-row">
+      <input type="text" id="firstName" placeholder="نام">
+      <input type="text" id="lastName" placeholder="نام خانوادگی">
+      <input type="text" id="phone" placeholder="شماره تلفن (حداقل ۱۱ رقم)" oninput="validatePhone()">
+      <button class="btn-add" onclick="addContact()">➕ افزودن</button>
+    </div>
+    <div class="error-msg" id="phoneError">⚠️ شماره تلفن باید حداقل ۱۱ رقم باشد</div>
+  </div>
+
+  <div class="count" id="count">تعداد مخاطبین: 0</div>
+
+  <div class="card">
+    <div class="search-box">
+      <input type="text" id="search" placeholder="🔍 جستجو در نام، نام خانوادگی یا شماره..." oninput="render()">
+    </div>
+
+    <div class="select-all">
+      <input type="checkbox" id="selectAll" onchange="toggleAll()">
+      <label for="selectAll">انتخاب همه</label>
+    </div>
+
+    <div class="toolbar">
+      <button class="btn-excel" onclick="exportExcel()">📊 خروجی Excel</button>
+      <button class="btn-pdf" onclick="exportPDF()">📄 خروجی PDF</button>
+      <button class="btn-vcf-all" onclick="exportVCFAll()">📱 VCF همه</button>
+      <button class="btn-vcf-selected" onclick="exportVCFSelected()">📱 VCF انتخابی</button>
+      <button class="btn-csv" onclick="exportCSV()">📋 خروجی CSV</button>
+      <button class="btn-json" onclick="exportJSON()">🧩 خروجی JSON</button>
+      <button class="btn-print" onclick="printContacts()">🖨️ چاپ</button>
+      <button class="btn-clear" onclick="clearAll()">🗑️ پاک کردن همه</button>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th style="width:40px;">✓</th>
+          <th>نام</th>
+          <th>نام خانوادگی</th>
+          <th>شماره تلفن</th>
+          <th>عملیات</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <!-- بخش تبدیل فایل ورودی -->
+  <div class="convert-card">
+    <h3>🔄 تبدیل فایل ورودی</h3>
+    <p class="hint">
+      فایل خروجی خود را در یکی از فرمت‌های <b>JSON</b>، <b>CSV</b>، <b>VCF</b> یا <b>Excel (.xls)</b> انتخاب کنید،
+      سپس نوع تبدیل موردنظر را بزنید. مخاطبین به دفترچه اضافه می‌شوند و می‌توانید به هر فرمت دیگری خروجی بگیرید.
+    </p>
+    <input type="file" id="importFile" accept=".json,.csv,.vcf,.xls,.xlsx,.txt">
+    <div class="convert-btns">
+      <button class="btn-import" onclick="importFile()">📥 ورود به دفترچه</button>
+      <button class="btn-convert-json" onclick="convertFile('json')">🔄 تبدیل به JSON</button>
+      <button class="btn-convert-csv" onclick="convertFile('csv')">🔄 تبدیل به CSV</button>
+      <button class="btn-convert-vcf" onclick="convertFile('vcf')">🔄 تبدیل به VCF</button>
+      <button class="btn-convert-xls" onclick="convertFile('xls')">🔄 تبدیل به Excel</button>
+    </div>
+    <div class="convert-result" id="convertResult"></div>
+  </div>
+</div>
+
+<div class="print-area" id="printArea"></div>
+
+<div class="modal" id="editModal">
+  <div class="modal-content">
+    <h3>ویرایش مخاطب</h3>
+    <input type="text" id="editFirst" placeholder="نام">
+    <input type="text" id="editLast" placeholder="نام خانوادگی">
+    <input type="text" id="editPhone" placeholder="شماره تلفن">
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeEdit()">انصراف</button>
+      <button class="btn-save" onclick="saveEdit()">ذخیره</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+let contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
+let editIndex = -1;
+let selectedIds = new Set();
+let parsedImport = []; // مخاطبین پارس‌شده از فایل ورودی
+
+function save() {
+  localStorage.setItem('contacts', JSON.stringify(contacts));
+  render();
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function generateId() {
+  return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
+}
+
+/* ================= اعتبارسنجی شماره ================= */
+function validatePhone() {
+  const ph = document.getElementById('phone').value.trim();
+  const err = document.getElementById('phoneError');
+  if (ph.length > 0 && ph.length < 11) {
+    err.style.display = 'block';
+    return false;
+  }
+  err.style.display = 'none';
+  return true;
+}
+
+function isPhoneValid(ph) {
+  return ph && ph.length >= 11;
+}
+
+/* ================= افزودن مخاطب ================= */
+function addContact() {
+  const fn = document.getElementById('firstName').value.trim();
+  const ln = document.getElementById('lastName').value.trim();
+  const ph = document.getElementById('phone').value.trim();
+
+  if (!fn && !ln) { showToast('⚠️ حداقل نام یا نام خانوادگی را وارد کنید'); return; }
+  if (!ph) { showToast('⚠️ شماره تلفن الزامی است'); return; }
+  if (!isPhoneValid(ph)) {
+    document.getElementById('phoneError').style.display = 'block';
+    showToast('⚠️ شماره تلفن باید حداقل ۱۱ رقم باشد');
+    return;
+  }
+
+  contacts.push({ id: generateId(), firstName: fn, lastName: ln, phone: ph });
+  document.getElementById('firstName').value = '';
+  document.getElementById('lastName').value = '';
+  document.getElementById('phone').value = '';
+  document.getElementById('phoneError').style.display = 'none';
+  save();
+  showToast('✅ مخاطب افزوده شد');
+}
+
+function render() {
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  const tbody = document.getElementById('tbody');
+  const filtered = contacts.filter(c =>
+    c.firstName.toLowerCase().includes(search) ||
+    c.lastName.toLowerCase().includes(search) ||
+    c.phone.includes(search)
+  );
+
+  document.getElementById('count').textContent = `تعداد مخاطبین: ${contacts.length} (نمایش: ${filtered.length})`;
+
+  if (filtered.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">مخاطبی یافت نشد</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = filtered.map((c) => {
+    const realIdx = contacts.findIndex(x => x.id === c.id);
+    return `<tr>
+      <td><input type="checkbox" ${selectedIds.has(c.id) ? 'checked' : ''} onchange="toggleSelect('${c.id}')"></td>
+      <td>${escapeHtml(c.firstName)}</td>
+      <td>${escapeHtml(c.lastName)}</td>
+      <td dir="ltr">${escapeHtml(c.phone)}</td>
+      <td class="actions">
+        <button class="btn-edit" onclick="openEdit(${realIdx})">✏️</button>
+        <button class="btn-del" onclick="deleteContact(${realIdx})">🗑️</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, s => ({
+    '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+  }[s]));
+}
+
+function deleteContact(idx) {
+  if (!confirm('حذف این مخاطب؟')) return;
+  const id = contacts[idx].id;
+  selectedIds.delete(id);
+  contacts.splice(idx, 1);
+  save();
+  showToast('🗑️ مخاطب حذف شد');
+}
+
+function toggleSelect(id) {
+  if (selectedIds.has(id)) selectedIds.delete(id);
+  else selectedIds.add(id);
+}
+
+function toggleAll() {
+  const checked = document.getElementById('selectAll').checked;
+  const search = document.getElementById('search').value.trim().toLowerCase();
+  const filtered = contacts.filter(c =>
+    c.firstName.toLowerCase().includes(search) ||
+    c.lastName.toLowerCase().includes(search) ||
+    c.phone.includes(search)
+  );
+  if (checked) filtered.forEach(c => selectedIds.add(c.id));
+  else selectedIds.clear();
+  render();
+}
+
+function clearAll() {
+  if (!confirm('همه مخاطبین حذف شوند؟')) return;
+  contacts = [];
+  selectedIds.clear();
+  save();
+  showToast('🗑️ همه مخاطبین پاک شدند');
+}
+
+function openEdit(idx) {
+  editIndex = idx;
+  const c = contacts[idx];
+  document.getElementById('editFirst').value = c.firstName;
+  document.getElementById('editLast').value = c.lastName;
+  document.getElementById('editPhone').value = c.phone;
+  document.getElementById('editModal').classList.add('show');
+}
+
+function closeEdit() {
+  document.getElementById('editModal').classList.remove('show');
+  editIndex = -1;
+}
+
+function saveEdit() {
+  const fn = document.getElementById('editFirst').value.trim();
+  const ln = document.getElementById('editLast').value.trim();
+  const ph = document.getElementById('editPhone').value.trim();
+  if (!fn && !ln) { showToast('⚠️ حداقل نام یا نام خانوادگی را وارد کنید'); return; }
+  if (!ph) { showToast('⚠️ شماره تلفن الزامی است'); return; }
+  if (!isPhoneValid(ph)) { showToast('⚠️ شماره تلفن باید حداقل ۱۱ رقم باشد'); return; }
+  contacts[editIndex].firstName = fn;
+  contacts[editIndex].lastName = ln;
+  contacts[editIndex].phone = ph;
+  save();
+  closeEdit();
+  showToast('✅ تغییرات ذخیره شد');
+}
+
+/* ================= خروجی Excel ================= */
+function exportExcel() {
+  if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
+  const html = buildExcelHTML(contacts);
+  const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+  downloadBlob(blob, 'contacts.xls');
+  showToast('📊 فایل Excel دانلود شد');
+}
+
+function buildExcelHTML(list) {
+  const header = ['نام', 'نام خانوادگی', 'شماره تلفن'];
+  const rows = list.map(c => [c.firstName, c.lastName, c.phone]);
+  const table = [header, ...rows].map(r =>
+    '<tr>' + r.map(cell => `<td>${escapeHtml(cell)}</td>`).join('') + '</tr>'
+  ).join('');
+  return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+  <head><meta charset="UTF-8"></head><body><table border="1" style="direction:rtl">${table}</table></body></html>`;
+}
+
+/* ================= خروجی CSV ================= */
+function exportCSV() {
+  if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
+  const lines = ['نام,نام خانوادگی,شماره تلفن'];
+  contacts.forEach(c => {
+    lines.push([c.firstName, c.lastName, c.phone].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+  downloadBlob(blob, 'contacts.csv');
+  showToast('📋 فایل CSV دانلود شد');
+}
+
+/* ================= خروجی JSON ================= */
+function exportJSON() {
+  if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
+  const data = contacts.map(c => ({
+    firstName: c.firstName,
+    lastName: c.lastName,
+    phone: c.phone
+  }));
+  const json = JSON.stringify(data, null, 2);
+  const blob = new Blob([json], { type: 'application/json;charset=utf-8' });
+  downloadBlob(blob, 'contacts.json');
+  showToast('🧩 فایل JSON دانلود شد');
+}
+
+/* ================= خروجی PDF ================= */
+function exportPDF() {
+  if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
+  const rows = contacts.map(c =>
+    `<tr><td>${escapeHtml(c.firstName)}</td><td>${escapeHtml(c.lastName)}</td><td dir="ltr">${escapeHtml(c.phone)}</td></tr>`
+  ).join('');
+  const html = `<!DOCTYPE html><html dir="rtl"><head><meta charset="UTF-8"><title>Contacts</title>
+  <style>body{font-family:Tahoma;padding:20px;}table{width:100%;border-collapse:collapse;direction:rtl;}
+  th,td{border:1px solid #333;padding:8px;text-align:right;}th{background:#eee;}h2{text-align:center;}</style>
+  </head><body><h2>لیست مخاطبین</h2>
+  <table><thead><tr><th>نام</th><th>نام خانوادگی</th><th>شماره تلفن</th></tr></thead>
+  <tbody>${rows}</tbody></table></body></html>`;
+
+  const iframe = document.createElement('iframe');
+  iframe.style.position = 'fixed';
+  iframe.style.right = '0';
+  iframe.style.bottom = '0';
+  iframe.style.width = '0';
+  iframe.style.height = '0';
+  iframe.style.border = '0';
+  document.body.appendChild(iframe);
+  iframe.contentDocument.open();
+  iframe.contentDocument.write(html);
+  iframe.contentDocument.close();
+  iframe.onload = () => {
+    iframe.contentWindow.focus();
+    iframe.contentWindow.print();
+    setTimeout(() => document.body.removeChild(iframe), 2000);
+  };
+  showToast('📄 پنجره چاپ PDF باز شد');
+}
+
+/* ================= خروجی VCF ================= */
+function toVCF(c) {
+  const fn = c.firstName || '';
+  const ln = c.lastName || '';
+  const phone = c.phone || '';
+  return [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    `N:${ln};${fn};;;`,
+    `FN:${fn} ${ln}`.trim(),
+    `TEL;TYPE=CELL:${phone}`,
+    `TEL;TYPE=VOICE:${phone}`,
+    'END:VCARD'
+  ].join('\r\n');
+}
+
+function exportVCFAll() {
+  if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
+  const vcf = contacts.map(toVCF).join('\r\n') + '\r\n';
+  const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+  downloadBlob(blob, 'contacts.vcf');
+  showToast(`📱 ${contacts.length} مخاطب در فایل VCF ذخیره شد`);
+}
+
+function exportVCFSelected() {
+  if (selectedIds.size === 0) { showToast('⚠️ ابتدا مخاطبانی را انتخاب کنید'); return; }
+  const selected = contacts.filter(c => selectedIds.has(c.id));
+  const vcf = selected.map(toVCF).join('\r\n') + '\r\n';
+  const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+  downloadBlob(blob, 'selected_contacts.vcf');
+  showToast(`📱 ${selected.length} مخاطب انتخابی در فایل VCF ذخیره شد`);
+}
+
+/* ================= چاپ ================= */
+function printContacts() {
+  if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
+  const area = document.getElementById('printArea');
+  const rows = contacts.map(c =>
+    `<tr><td>${escapeHtml(c.firstName)}</td><td>${escapeHtml(c.lastName)}</td><td dir="ltr">${escapeHtml(c.phone)}</td></tr>`
+  ).join('');
+  area.innerHTML = `<h2 style="text-align:center;margin-bottom:15px;">لیست مخاطبین</h2>
+    <table style="width:100%;border-collapse:collapse;direction:rtl;">
+      <thead><tr><th>نام</th><th>نام خانوادگی</th><th>شماره تلفن</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>`;
+  setTimeout(() => window.print(), 200);
+}
+
+/* ================= ورود و تبدیل فایل ================= */
+function showConvertResult(msg, ok) {
+  const el = document.getElementById('convertResult');
+  el.textContent = msg;
+  el.className = 'convert-result ' + (ok ? 'ok' : 'err');
+}
+
+function getExtension(name) {
+  return (name.split('.').pop() || '').toLowerCase();
+}
+
+/* پارس کردن محتوای فایل بر اساس پسوند */
+function parseFileContent(content, ext) {
+  ext = ext.toLowerCase();
+  if (ext === 'json') return parseJSON(content);
+  if (ext === 'csv') return parseCSV(content);
+  if (ext === 'vcf') return parseVCF(content);
+  if (ext === 'xls' || ext === 'xlsx' || ext === 'html' || ext === 'htm') return parseXLS(content);
+  if (ext === 'txt') {
+    // تلاش برای تشخیص خودکار
+    const trimmed = content.trim();
+    if (trimmed.startsWith('[') || trimmed.startsWith('{')) return parseJSON(content);
+    if (trimmed.includes('BEGIN:VCARD')) return parseVCF(content);
+    if (trimmed.includes('<table') || trimmed.includes('<TABLE')) return parseXLS(content);
+    return parseCSV(content);
+  }
+  throw new Error('فرمت فایل پشتیبانی نمی‌شود');
+}
+
+function parseJSON(content) {
+  let data;
+  try {
+    data = JSON.parse(content);
+  } catch (e) {
+    throw new Error('ساختار JSON نامعتبر است');
+  }
+  if (!Array.isArray(data)) {
+    if (data && Array.isArray(data.contacts)) data = data.contacts;
+    else throw new Error('JSON باید آرایه‌ای از مخاطبین باشد');
+  }
+  return data.map(item => ({
+    firstName: String(item.firstName ?? item.name ?? item.first ?? '').trim(),
+    lastName: String(item.lastName ?? item.last ?? item.family ?? '').trim(),
+    phone: String(item.phone ?? item.tel ?? item.mobile ?? item.number ?? '').trim()
+  })).filter(c => c.firstName || c.lastName || c.phone);
+}
+
+function parseCSV(content) {
+  // حذف BOM
+  content = content.replace(/^\ufeff/, '');
+  const lines = content.split(/\r?\n/).filter(l => l.trim() !== '');
+  if (lines.length === 0) return [];
+  const result = [];
+  let start = 0;
+  // تشخیص هدر
+  const first = lines[0].toLowerCase();
+  if (first.includes('نام') || first.includes('first') || first.includes('name') || first.includes('phone') || first.includes('شماره')) {
+    start = 1;
+  }
+  for (let i = start; i < lines.length; i++) {
+    const cells = splitCSVLine(lines[i]);
+    if (cells.length === 0) continue;
+    result.push({
+      firstName: (cells[0] || '').trim(),
+      lastName: (cells[1] || '').trim(),
+      phone: (cells[2] || '').trim()
+    });
+  }
+  return result.filter(c => c.firstName || c.lastName || c.phone);
+}
+
+function splitCSVLine(line) {
+  const out = [];
+  let cur = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = false;
+      } else cur += ch;
+    } else {
+      if (ch === '"') inQuotes = true;
+      else if (ch === ',') { out.push(cur); cur = ''; }
+      else cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function parseVCF(content) {
+  const cards = content.split(/BEGIN:VCARD/i).slice(1);
+  const result = [];
+  cards.forEach(card => {
+    const lines = card.split(/\r?\n/);
+    let fn = '', n = '', tel = '';
+    lines.forEach(line => {
+      if (/^FN[:;]/i.test(line)) fn = line.replace(/^FN[:;]/i, '').trim();
+      else if (/^N[:;]/i.test(line)) n = line.replace(/^N[:;]/i, '').trim();
+      else if (/^TEL/i.test(line)) {
+        const val = line.split(':').slice(1).join(':').trim();
+        if (!tel) tel = val;
+      }
+    });
+    let firstName = '', lastName = '';
+    if (n) {
+      const parts = n.split(';');
+      lastName = (parts[0] || '').trim();
+      firstName = (parts[1] || '').trim();
+    }
+    if (!firstName && !lastName && fn) {
+      const parts = fn.split(/\s+/);
+      firstName = parts[0] || '';
+      lastName = parts.slice(1).join(' ');
+    }
+    result.push({ firstName, lastName, phone: tel.replace(/\s+/g, '') });
+  });
+  return result.filter(c => c.firstName || c.lastName || c.phone);
+}
+
+function parseXLS(content) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(content, 'text/html');
+  const tables = doc.querySelectorAll('table');
+  if (tables.length === 0) throw new Error('جدولی در فایل Excel یافت نشد');
+  const table = tables[0];
+  const rows = Array.from(table.querySelectorAll('tr'));
+  const result = [];
+  let start = 0;
+  if (rows.length > 0) {
+    const firstText = rows[0].textContent.toLowerCase();
+    if (firstText.includes('نام') || firstText.includes('first') || firstText.includes('phone') || firstText.includes('شماره')) {
+      start = 1;
+    }
+  }
+  for (let i = start; i < rows.length; i++) {
+    const cells = Array.from(rows[i].querySelectorAll('td,th')).map(td => td.textContent.trim());
+    if (cells.length === 0) continue;
+    result.push({
+      firstName: cells[0] || '',
+      lastName: cells[1] || '',
+      phone: cells[2] || ''
+    });
+  }
+  return result.filter(c => c.firstName || c.lastName || c.phone);
+}
+
+/* خواندن فایل انتخاب‌شده */
+function readSelectedFile(callback) {
+  const input = document.getElementById('importFile');
+  if (!input.files || input.files.length === 0) {
+    showToast('⚠️ ابتدا یک فایل انتخاب کنید');
+    showConvertResult('⚠️ ابتدا یک فایل انتخاب کنید', false);
+    return;
+  }
+  const file = input.files[0];
+  const ext = getExtension(file.name);
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      const parsed = parseFileContent(e.target.result, ext);
+      if (parsed.length === 0) throw new Error('هیچ مخاطبی در فایل یافت نشد');
+      parsedImport = parsed;
+      callback(parsed, ext);
+    } catch (err) {
+      showConvertResult('❌ خطا: ' + err.message, false);
+      showToast('❌ ' + err.message);
+    }
+  };
+  reader.onerror = () => {
+    showConvertResult('❌ خطا در خواندن فایل', false);
+    showToast('❌ خطا در خواندن فایل');
+  };
+  reader.readAsText(file, 'utf-8');
+}
+
+/* ورود مخاطبین فایل به دفترچه */
+function importFile() {
+  readSelectedFile((parsed, ext) => {
+    let added = 0, invalid = 0, dup = 0;
+    parsed.forEach(c => {
+      if (!isPhoneValid(c.phone)) { invalid++; return; }
+      const exists = contacts.some(x =>
+        x.firstName === c.firstName && x.lastName === c.lastName && x.phone === c.phone
+      );
+      if (exists) { dup++; return; }
+      contacts.push({ id: generateId(), firstName: c.firstName, lastName: c.lastName, phone: c.phone });
+      added++;
+    });
+    save();
+    let msg = `✅ ${added} مخاطب اضافه شد`;
+    if (invalid > 0) msg += ` — ⚠️ ${invalid} مورد شماره نامعتبر (کمتر از ۱۱ رقم)`;
+    if (dup > 0) msg += ` — 🔁 ${dup} مورد تکراری`;
+    showConvertResult(msg, added > 0);
+    showToast(added > 0 ? `✅ ${added} مخاطب وارد شد` : '⚠️ مخاطبی اضافه نشد');
+  });
+}
+
+/* تبدیل فایل به فرمت دیگر */
+function convertFile(target) {
+  readSelectedFile((parsed, ext) => {
+    if (parsed.length === 0) return;
+    try {
+      if (target === 'json') {
+        const data = parsed.map(c => ({ firstName: c.firstName, lastName: c.lastName, phone: c.phone }));
+        const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json;charset=utf-8' });
+        downloadBlob(blob, 'converted.json');
+        showConvertResult(`🔄 تبدیل به JSON انجام شد (${parsed.length} مخاطب)`, true);
+      } else if (target === 'csv') {
+        const lines = ['نام,نام خانوادگی,شماره تلفن'];
+        parsed.forEach(c => {
+          lines.push([c.firstName, c.lastName, c.phone].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','));
+        });
+        const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+        downloadBlob(blob, 'converted.csv');
+        showConvertResult(`🔄 تبدیل به CSV انجام شد (${parsed.length} مخاطب)`, true);
+      } else if (target === 'vcf') {
+        const vcf = parsed.map(toVCF).join('\r\n') + '\r\n';
+        const blob = new Blob([vcf], { type: 'text/vcard;charset=utf-8' });
+        downloadBlob(blob, 'converted.vcf');
+        showConvertResult(`🔄 تبدیل به VCF انجام شد (${parsed.length} مخاطب)`, true);
+      } else if (target === 'xls') {
+        const html = buildExcelHTML(parsed);
+        const blob = new Blob(['\ufeff' + html], { type: 'application/vnd.ms-excel;charset=utf-8' });
+        downloadBlob(blob, 'converted.xls');
+        showConvertResult(`🔄 تبدیل به Excel انجام شد (${parsed.length} مخاطب)`, true);
+      }
+      showToast('✅ تبدیل با موفقیت انجام شد');
+    } catch (err) {
+      showConvertResult('❌ خطا در تبدیل: ' + err.message, false);
+    }
+  });
+}
+
+/* ================= کمکی ================= */
+function downloadBlob(blob, filename) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ================= شروع ================= */
+render();
+</script>
+</body>
+</html>
