@@ -52,7 +52,6 @@
   .btn-cancel { background: #bdbdbd; color: #333; }
   .btn-save { background: #667eea; color: #fff; }
 
-  /* بخش تبدیل ورودی */
   .convert-card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 10px 30px rgba(0,0,0,.2); margin-bottom: 20px; }
   .convert-card h3 { margin-bottom: 12px; color: #333; }
   .convert-card .hint { color: #888; font-size: 13px; margin-bottom: 12px; line-height: 1.6; }
@@ -70,6 +69,13 @@
   .convert-result.err { background: #ffebee; color: #c62828; display: block; }
   .error-msg { color: #e53935; font-size: 13px; margin-top: 8px; display: none; }
 
+  /* دکمه ورود به ویرایشگر JSON */
+  .editor-cta { background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%); color: #fff; border-radius: 16px; padding: 22px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); margin-bottom: 20px; }
+  .editor-cta h3 { margin-bottom: 8px; font-size: 1.15rem; }
+  .editor-cta p { opacity: .9; font-size: 13px; margin-bottom: 14px; }
+  .btn-editor { background: #fff; color: #4a148c; padding: 14px 30px; font-size: 15px; border-radius: 10px; font-weight: bold; }
+  .btn-editor:hover { background: #f3e5f5; }
+
   @media (max-width: 700px) {
     .form-row { grid-template-columns: 1fr; }
     table { font-size: 12px; }
@@ -77,106 +83,198 @@
   }
   @media print {
     body { background: #fff; padding: 0; }
-    .card, .toolbar, .search-box, .select-all, .count, h1, .actions, .form-row, .convert-card { display: none !important; }
+    .card, .toolbar, .search-box, .select-all, .count, h1, .actions, .form-row, .convert-card, .editor-cta { display: none !important; }
     .print-area { display: block !important; }
     table { border: 1px solid #000; }
     th, td { border: 1px solid #000; }
   }
   .print-area { display: none; }
+
+  /* =============== استایل‌های ویرایشگر JSON (اسکوپ‌شده) =============== */
+  #jsonEditorApp {
+    position: fixed;
+    inset: 0;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 20px;
+    overflow-y: auto;
+    z-index: 100;
+    font-family: Tahoma, Vazirmatn, sans-serif;
+    direction: rtl;
+  }
+  #jsonEditorApp * { box-sizing: border-box; font-family: Tahoma, Vazirmatn, sans-serif; }
+  #jsonEditorApp h1 { text-align: center; font-size: 1.4rem; margin-bottom: 20px; color: #38bdf8; }
+  #jsonEditorApp .container { max-width: 1000px; margin: 0 auto; display: grid; gap: 16px; }
+  #jsonEditorApp .card { background: #1e293b; border-radius: 12px; padding: 16px; border: 1px solid #334155; box-shadow: none; margin-bottom: 0; }
+  #jsonEditorApp label { display: block; margin-bottom: 8px; font-weight: bold; color: #94a3b8; }
+  #jsonEditorApp input[type="file"] { width: 100%; padding: 10px; background: #0f172a; border: 1px dashed #475569; border-radius: 8px; color: #e2e8f0; cursor: pointer; }
+  #jsonEditorApp input[type="text"] { width: 100%; padding: 12px; font-size: 1rem; background: #0f172a; border: 1px solid #475569; border-radius: 8px; color: #e2e8f0; outline: none; transition: border-color .2s; }
+  #jsonEditorApp input[type="text"]:focus { border-color: #38bdf8; }
+  #jsonEditorApp button { padding: 12px 20px; font-size: 1rem; font-weight: bold; border: none; border-radius: 8px; cursor: pointer; transition: transform .1s, background .2s; }
+  #jsonEditorApp button:active { transform: scale(0.97); }
+  #jsonEditorApp .btn-primary { background: #38bdf8; color: #0f172a; }
+  #jsonEditorApp .btn-primary:hover { background: #0ea5e9; }
+  #jsonEditorApp .btn-success { background: #22c55e; color: #0f172a; }
+  #jsonEditorApp .btn-success:hover { background: #16a34a; }
+  #jsonEditorApp .btn-csv { background: #f59e0b; color: #0f172a; }
+  #jsonEditorApp .btn-csv:hover { background: #d97706; }
+  #jsonEditorApp .btn-cvf { background: #a855f7; color: #fff; }
+  #jsonEditorApp .btn-cvf:hover { background: #9333ea; }
+  #jsonEditorApp .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  #jsonEditorApp .btn-row button { flex: 1; min-width: 140px; }
+  #jsonEditorApp #output { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; max-height: 400px; overflow: auto; font-family: 'Courier New', monospace; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; direction: ltr; text-align: left; }
+  #jsonEditorApp .status { text-align: center; padding: 8px; border-radius: 8px; font-size: 0.9rem; margin-top: 8px; }
+  #jsonEditorApp .status.ok { background: #14532d; color: #86efac; }
+  #jsonEditorApp .status.err { background: #7f1d1d; color: #fca5a5; }
+  #jsonEditorApp .status.info { background: #1e3a8a; color: #93c5fd; }
+  #jsonEditorApp .stats { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+  #jsonEditorApp .stat { background: #0f172a; padding: 8px 14px; border-radius: 8px; border: 1px solid #334155; font-size: 0.85rem; color: #94a3b8; }
+  #jsonEditorApp .stat b { color: #38bdf8; }
+  #jsonEditorApp .hidden { display: none; }
+  #jsonEditorApp .btn-back { background: #475569; color: #e2e8f0; padding: 10px 18px; font-size: 0.9rem; justify-self: start; white-space: nowrap; }
+  #jsonEditorApp .btn-back:hover { background: #334155; }
 </style>
 </head>
 <body>
-<div class="container">
-  <h1>📒 دفترچه تلفن</h1>
 
-  <div class="card">
-    <div class="form-row">
-      <input type="text" id="firstName" placeholder="نام">
-      <input type="text" id="lastName" placeholder="نام خانوادگی">
-      <input type="text" id="phone" placeholder="شماره تلفن (حداقل ۱۱ رقم)" oninput="validatePhone()">
-      <button class="btn-add" onclick="addContact()">➕ افزودن</button>
+<!-- =============== دفترچه تلفن =============== -->
+<div id="phoneBookApp">
+  <div class="container">
+    <h1>📒 دفترچه تلفن</h1>
+
+    <div class="card">
+      <div class="form-row">
+        <input type="text" id="firstName" placeholder="نام">
+        <input type="text" id="lastName" placeholder="نام خانوادگی">
+        <input type="text" id="phone" placeholder="شماره تلفن (حداقل ۱۱ رقم)" oninput="validatePhone()">
+        <button class="btn-add" onclick="addContact()">➕ افزودن</button>
+      </div>
+      <div class="error-msg" id="phoneError">⚠️ شماره تلفن باید حداقل ۱۱ رقم باشد</div>
     </div>
-    <div class="error-msg" id="phoneError">⚠️ شماره تلفن باید حداقل ۱۱ رقم باشد</div>
+
+    <div class="count" id="count">تعداد مخاطبین: 0</div>
+
+    <div class="card">
+      <div class="search-box">
+        <input type="text" id="search" placeholder="🔍 جستجو در نام، نام خانوادگی یا شماره..." oninput="render()">
+      </div>
+
+      <div class="select-all">
+        <input type="checkbox" id="selectAll" onchange="toggleAll()">
+        <label for="selectAll">انتخاب همه</label>
+      </div>
+
+      <div class="toolbar">
+        <button class="btn-excel" onclick="exportExcel()">📊 خروجی Excel</button>
+        <button class="btn-pdf" onclick="exportPDF()">📄 خروجی PDF</button>
+        <button class="btn-vcf-all" onclick="exportVCFAll()">📱 VCF همه</button>
+        <button class="btn-vcf-selected" onclick="exportVCFSelected()">📱 VCF انتخابی</button>
+        <button class="btn-csv" onclick="exportCSV()">📋 خروجی CSV</button>
+        <button class="btn-json" onclick="exportJSON()">🧩 خروجی JSON</button>
+        <button class="btn-print" onclick="printContacts()">🖨️ چاپ</button>
+        <button class="btn-clear" onclick="clearAll()">🗑️ پاک کردن همه</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th style="width:40px;">✓</th>
+            <th>نام</th>
+            <th>نام خانوادگی</th>
+            <th>شماره تلفن</th>
+            <th>عملیات</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <div class="convert-card">
+      <h3>🔄 تبدیل فایل ورودی</h3>
+      <p class="hint">
+        فایل خروجی خود را در یکی از فرمت‌های <b>JSON</b>، <b>CSV</b>، <b>VCF</b> یا <b>Excel (.xls)</b> انتخاب کنید،
+        سپس نوع تبدیل موردنظر را بزنید. مخاطبین به دفترچه اضافه می‌شوند و می‌توانید به هر فرمت دیگری خروجی بگیرید.
+      </p>
+      <input type="file" id="importFile" accept=".json,.csv,.vcf,.xls,.xlsx,.txt">
+      <div class="convert-btns">
+        <button class="btn-import" onclick="importFile()">📥 ورود به دفترچه</button>
+        <button class="btn-convert-json" onclick="convertFile('json')">🔄 تبدیل به JSON</button>
+        <button class="btn-convert-csv" onclick="convertFile('csv')">🔄 تبدیل به CSV</button>
+        <button class="btn-convert-vcf" onclick="convertFile('vcf')">🔄 تبدیل به VCF</button>
+        <button class="btn-convert-xls" onclick="convertFile('xls')">🔄 تبدیل به Excel</button>
+      </div>
+      <div class="convert-result" id="convertResult"></div>
+    </div>
+
+    <!-- دکمه ورود به ویرایشگر JSON -->
+    <div class="editor-cta">
+      <h3>🔧 ابزار پیشرفته ویرایش JSON</h3>
+      <p>افزودن کلمه و شماره ترتیب به همه مخاطبین و خروجی JSON / CSV / CVF</p>
+      <button class="btn-editor" onclick="switchToJsonEditor()">🔧 ورود به ویرایشگر JSON مخاطبین</button>
+    </div>
   </div>
 
-  <div class="count" id="count">تعداد مخاطبین: 0</div>
+  <div class="print-area" id="printArea"></div>
 
-  <div class="card">
-    <div class="search-box">
-      <input type="text" id="search" placeholder="🔍 جستجو در نام، نام خانوادگی یا شماره..." oninput="render()">
+  <div class="modal" id="editModal">
+    <div class="modal-content">
+      <h3>ویرایش مخاطب</h3>
+      <input type="text" id="editFirst" placeholder="نام">
+      <input type="text" id="editLast" placeholder="نام خانوادگی">
+      <input type="text" id="editPhone" placeholder="شماره تلفن">
+      <div class="modal-btns">
+        <button class="btn-cancel" onclick="closeEdit()">انصراف</button>
+        <button class="btn-save" onclick="saveEdit()">ذخیره</button>
+      </div>
     </div>
-
-    <div class="select-all">
-      <input type="checkbox" id="selectAll" onchange="toggleAll()">
-      <label for="selectAll">انتخاب همه</label>
-    </div>
-
-    <div class="toolbar">
-      <button class="btn-excel" onclick="exportExcel()">📊 خروجی Excel</button>
-      <button class="btn-pdf" onclick="exportPDF()">📄 خروجی PDF</button>
-      <button class="btn-vcf-all" onclick="exportVCFAll()">📱 VCF همه</button>
-      <button class="btn-vcf-selected" onclick="exportVCFSelected()">📱 VCF انتخابی</button>
-      <button class="btn-csv" onclick="exportCSV()">📋 خروجی CSV</button>
-      <button class="btn-json" onclick="exportJSON()">🧩 خروجی JSON</button>
-      <button class="btn-print" onclick="printContacts()">🖨️ چاپ</button>
-      <button class="btn-clear" onclick="clearAll()">🗑️ پاک کردن همه</button>
-    </div>
-
-    <table>
-      <thead>
-        <tr>
-          <th style="width:40px;">✓</th>
-          <th>نام</th>
-          <th>نام خانوادگی</th>
-          <th>شماره تلفن</th>
-          <th>عملیات</th>
-        </tr>
-      </thead>
-      <tbody id="tbody"></tbody>
-    </table>
   </div>
 
-  <!-- بخش تبدیل فایل ورودی -->
-  <div class="convert-card">
-    <h3>🔄 تبدیل فایل ورودی</h3>
-    <p class="hint">
-      فایل خروجی خود را در یکی از فرمت‌های <b>JSON</b>، <b>CSV</b>، <b>VCF</b> یا <b>Excel (.xls)</b> انتخاب کنید،
-      سپس نوع تبدیل موردنظر را بزنید. مخاطبین به دفترچه اضافه می‌شوند و می‌توانید به هر فرمت دیگری خروجی بگیرید.
-    </p>
-    <input type="file" id="importFile" accept=".json,.csv,.vcf,.xls,.xlsx,.txt">
-    <div class="convert-btns">
-      <button class="btn-import" onclick="importFile()">📥 ورود به دفترچه</button>
-      <button class="btn-convert-json" onclick="convertFile('json')">🔄 تبدیل به JSON</button>
-      <button class="btn-convert-csv" onclick="convertFile('csv')">🔄 تبدیل به CSV</button>
-      <button class="btn-convert-vcf" onclick="convertFile('vcf')">🔄 تبدیل به VCF</button>
-      <button class="btn-convert-xls" onclick="convertFile('xls')">🔄 تبدیل به Excel</button>
+  <div class="toast" id="toast"></div>
+</div>
+
+<!-- =============== ویرایشگر JSON =============== -->
+<div id="jsonEditorApp" style="display:none;">
+  <div class="container">
+    <button class="btn-back" onclick="switchToPhoneBook()">⬅️ بازگشت به دفترچه تلفن</button>
+    <h1>📇 ویرایشگر JSON مخاطبین</h1>
+
+    <div class="card">
+      <label>۱. فایل JSON را انتخاب کنید:</label>
+      <input type="file" id="fileInput" accept=".json,application/json">
+      <div id="fileStatus" class="status hidden"></div>
     </div>
-    <div class="convert-result" id="convertResult"></div>
+
+    <div class="card" id="actionCard" style="opacity:.4; pointer-events:none;">
+      <label>۲. کلمه‌ای که به اول همه مخاطبین اضافه شود + شماره ترتیب:</label>
+      <input type="text" id="wordInput" placeholder="مثلاً: rajab" dir="ltr" style="text-align:left;">
+
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn-primary" id="applyBtn">✏️ اعمال و نمایش</button>
+        <button class="btn-success" id="downloadBtn">⬇️ دانلود JSON</button>
+        <button class="btn-csv" id="downloadCsvBtn">⬇️ دانلود CSV</button>
+        <button class="btn-cvf" id="downloadCvfBtn">⬇️ دانلود CVF</button>
+      </div>
+
+      <div class="stats" id="statsBox">
+        <div class="stat">تعداد مخاطبین: <b id="countStat">0</b></div>
+        <div class="stat">پیش‌نمایش: <b id="sampleStat">—</b></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <label>۳. خروجی JSON:</label>
+      <div id="output">هنوز فایلی بارگذاری نشده...</div>
+      <div id="status" class="status hidden"></div>
+    </div>
   </div>
 </div>
 
-<div class="print-area" id="printArea"></div>
-
-<div class="modal" id="editModal">
-  <div class="modal-content">
-    <h3>ویرایش مخاطب</h3>
-    <input type="text" id="editFirst" placeholder="نام">
-    <input type="text" id="editLast" placeholder="نام خانوادگی">
-    <input type="text" id="editPhone" placeholder="شماره تلفن">
-    <div class="modal-btns">
-      <button class="btn-cancel" onclick="closeEdit()">انصراف</button>
-      <button class="btn-save" onclick="saveEdit()">ذخیره</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
+<!-- =============== اسکریپت دفترچه تلفن =============== -->
 <script>
 let contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
 let editIndex = -1;
 let selectedIds = new Set();
-let parsedImport = []; // مخاطبین پارس‌شده از فایل ورودی
+let parsedImport = [];
 
 function save() {
   localStorage.setItem('contacts', JSON.stringify(contacts));
@@ -194,7 +292,6 @@ function generateId() {
   return Date.now().toString(36) + Math.random().toString(36).substr(2, 5);
 }
 
-/* ================= اعتبارسنجی شماره ================= */
 function validatePhone() {
   const ph = document.getElementById('phone').value.trim();
   const err = document.getElementById('phoneError');
@@ -210,7 +307,6 @@ function isPhoneValid(ph) {
   return ph && ph.length >= 11;
 }
 
-/* ================= افزودن مخاطب ================= */
 function addContact() {
   const fn = document.getElementById('firstName').value.trim();
   const ln = document.getElementById('lastName').value.trim();
@@ -334,7 +430,6 @@ function saveEdit() {
   showToast('✅ تغییرات ذخیره شد');
 }
 
-/* ================= خروجی Excel ================= */
 function exportExcel() {
   if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
   const html = buildExcelHTML(contacts);
@@ -353,7 +448,6 @@ function buildExcelHTML(list) {
   <head><meta charset="UTF-8"></head><body><table border="1" style="direction:rtl">${table}</table></body></html>`;
 }
 
-/* ================= خروجی CSV ================= */
 function exportCSV() {
   if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
   const lines = ['نام,نام خانوادگی,شماره تلفن'];
@@ -365,7 +459,6 @@ function exportCSV() {
   showToast('📋 فایل CSV دانلود شد');
 }
 
-/* ================= خروجی JSON ================= */
 function exportJSON() {
   if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
   const data = contacts.map(c => ({
@@ -379,7 +472,6 @@ function exportJSON() {
   showToast('🧩 فایل JSON دانلود شد');
 }
 
-/* ================= خروجی PDF ================= */
 function exportPDF() {
   if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
   const rows = contacts.map(c =>
@@ -411,7 +503,6 @@ function exportPDF() {
   showToast('📄 پنجره چاپ PDF باز شد');
 }
 
-/* ================= خروجی VCF ================= */
 function toVCF(c) {
   const fn = c.firstName || '';
   const ln = c.lastName || '';
@@ -444,7 +535,6 @@ function exportVCFSelected() {
   showToast(`📱 ${selected.length} مخاطب انتخابی در فایل VCF ذخیره شد`);
 }
 
-/* ================= چاپ ================= */
 function printContacts() {
   if (contacts.length === 0) { showToast('⚠️ مخاطبی وجود ندارد'); return; }
   const area = document.getElementById('printArea');
@@ -459,7 +549,6 @@ function printContacts() {
   setTimeout(() => window.print(), 200);
 }
 
-/* ================= ورود و تبدیل فایل ================= */
 function showConvertResult(msg, ok) {
   const el = document.getElementById('convertResult');
   el.textContent = msg;
@@ -470,7 +559,6 @@ function getExtension(name) {
   return (name.split('.').pop() || '').toLowerCase();
 }
 
-/* پارس کردن محتوای فایل بر اساس پسوند */
 function parseFileContent(content, ext) {
   ext = ext.toLowerCase();
   if (ext === 'json') return parseJSON(content);
@@ -478,7 +566,6 @@ function parseFileContent(content, ext) {
   if (ext === 'vcf') return parseVCF(content);
   if (ext === 'xls' || ext === 'xlsx' || ext === 'html' || ext === 'htm') return parseXLS(content);
   if (ext === 'txt') {
-    // تلاش برای تشخیص خودکار
     const trimmed = content.trim();
     if (trimmed.startsWith('[') || trimmed.startsWith('{')) return parseJSON(content);
     if (trimmed.includes('BEGIN:VCARD')) return parseVCF(content);
@@ -507,13 +594,11 @@ function parseJSON(content) {
 }
 
 function parseCSV(content) {
-  // حذف BOM
   content = content.replace(/^\ufeff/, '');
   const lines = content.split(/\r?\n/).filter(l => l.trim() !== '');
   if (lines.length === 0) return [];
   const result = [];
   let start = 0;
-  // تشخیص هدر
   const first = lines[0].toLowerCase();
   if (first.includes('نام') || first.includes('first') || first.includes('name') || first.includes('phone') || first.includes('شماره')) {
     start = 1;
@@ -607,7 +692,6 @@ function parseXLS(content) {
   return result.filter(c => c.firstName || c.lastName || c.phone);
 }
 
-/* خواندن فایل انتخاب‌شده */
 function readSelectedFile(callback) {
   const input = document.getElementById('importFile');
   if (!input.files || input.files.length === 0) {
@@ -636,7 +720,6 @@ function readSelectedFile(callback) {
   reader.readAsText(file, 'utf-8');
 }
 
-/* ورود مخاطبین فایل به دفترچه */
 function importFile() {
   readSelectedFile((parsed, ext) => {
     let added = 0, invalid = 0, dup = 0;
@@ -658,7 +741,6 @@ function importFile() {
   });
 }
 
-/* تبدیل فایل به فرمت دیگر */
 function convertFile(target) {
   readSelectedFile((parsed, ext) => {
     if (parsed.length === 0) return;
@@ -694,7 +776,6 @@ function convertFile(target) {
   });
 }
 
-/* ================= کمکی ================= */
 function downloadBlob(blob, filename) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
@@ -708,6 +789,390 @@ function downloadBlob(blob, filename) {
 
 /* ================= شروع ================= */
 render();
+
+/* ================= سوییچ بین دفترچه و ویرایشگر JSON ================= */
+function switchToJsonEditor() {
+  document.getElementById('phoneBookApp').style.display = 'none';
+  document.getElementById('jsonEditorApp').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+}
+function switchToPhoneBook() {
+  document.getElementById('jsonEditorApp').style.display = 'none';
+  document.getElementById('phoneBookApp').style.display = 'block';
+  document.body.style.overflow = '';
+}
+</script>
+
+<!-- =============== اسکریپت ویرایشگر JSON =============== -->
+<script>
+(function() {
+  const fileInput   = document.getElementById('fileInput');
+  const wordInput   = document.getElementById('wordInput');
+  const applyBtn    = document.getElementById('applyBtn');
+  const downloadBtn = document.getElementById('downloadBtn');
+  const downloadCsvBtn = document.getElementById('downloadCsvBtn');
+  const downloadCvfBtn = document.getElementById('downloadCvfBtn');
+  const output      = document.getElementById('output');
+  const statusEl    = document.getElementById('status');
+  const fileStatus  = document.getElementById('fileStatus');
+  const actionCard  = document.getElementById('actionCard');
+  const countStat   = document.getElementById('countStat');
+  const sampleStat  = document.getElementById('sampleStat');
+
+  let rawData = null;
+  let processedData = null;
+
+  function setStatus(el, msg, type) {
+    el.className = 'status ' + type;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+  }
+
+  fileInput.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        rawData = JSON.parse(ev.target.result);
+        processedData = rawData;
+        renderOutput(rawData);
+        setStatus(fileStatus, `✅ فایل بارگذاری شد: ${file.name}`, 'ok');
+        actionCard.style.opacity = '1';
+        actionCard.style.pointerEvents = 'auto';
+        updateStats(rawData);
+      } catch (err) {
+        rawData = null;
+        processedData = null;
+        setStatus(fileStatus, '❌ خطا در خواندن JSON: ' + err.message, 'err');
+        output.textContent = 'هنوز فایلی بارگذاری نشده...';
+      }
+    };
+    reader.readAsText(file, 'utf-8');
+  });
+
+  function getEntries(data) {
+    if (Array.isArray(data)) {
+      return data.map((item, idx) => ({ index: idx, value: item }));
+    }
+    if (data && typeof data === 'object') {
+      for (const key of Object.keys(data)) {
+        if (Array.isArray(data[key])) {
+          return data[key].map((item, idx) => ({ index: idx, value: item }));
+        }
+      }
+      return Object.keys(data).map((k, idx) => ({
+        index: idx,
+        value: data[k],
+        key: k
+      }));
+    }
+    return [{ index: 0, value: data }];
+  }
+
+  function rebuildStructure(original, newValues, structureType) {
+    if (structureType === 'array') {
+      return newValues;
+    }
+    if (structureType === 'object-array') {
+      const key = Object.keys(original).find(k => Array.isArray(original[k]));
+      const copy = { ...original };
+      copy[key] = newValues;
+      return copy;
+    }
+    if (structureType === 'object-values') {
+      const copy = {};
+      Object.keys(original).forEach((k, idx) => {
+        copy[k] = newValues[idx];
+      });
+      return copy;
+    }
+    return newValues;
+  }
+
+  function detectStructure(data) {
+    if (Array.isArray(data)) return 'array';
+    if (data && typeof data === 'object') {
+      for (const key of Object.keys(data)) {
+        if (Array.isArray(data[key])) return 'object-array';
+      }
+      return 'object-values';
+    }
+    return 'array';
+  }
+
+  function applyPrefix(word) {
+    if (!rawData) {
+      setStatus(statusEl, '⚠️ ابتدا یک فایل JSON بارگذاری کنید.', 'err');
+      return;
+    }
+    if (!word.trim()) {
+      setStatus(statusEl, '⚠️ لطفاً یک کلمه وارد کنید.', 'err');
+      return;
+    }
+
+    const structure = detectStructure(rawData);
+    const entries = getEntries(rawData);
+
+    let counter = 1;
+    const newValues = entries.map(entry => {
+      const item = entry.value;
+
+      if (typeof item === 'string') {
+        return `${word}${counter} ${item}`;
+      }
+
+      if (typeof item === 'number') {
+        return `${word}${counter} ${item}`;
+      }
+
+      if (item && typeof item === 'object') {
+        const nameKey = findNameKey(item);
+        if (nameKey !== null) {
+          const originalName = item[nameKey];
+          const updated = { ...item };
+          updated[nameKey] = `${word}${counter} ${originalName}`;
+          return updated;
+        }
+        const firstStrKey = Object.keys(item).find(k => typeof item[k] === 'string');
+        if (firstStrKey) {
+          const updated = { ...item };
+          updated[firstStrKey] = `${word}${counter} ${item[firstStrKey]}`;
+          return updated;
+        }
+        return item;
+      }
+
+      return item;
+    });
+
+    let c = 1;
+    const finalValues = entries.map(entry => {
+      const item = entry.value;
+      const prefix = `${word}${c}`;
+      c++;
+
+      if (typeof item === 'string') {
+        return `${prefix} ${item}`;
+      }
+      if (typeof item === 'number') {
+        return `${prefix} ${item}`;
+      }
+      if (item && typeof item === 'object') {
+        const nameKey = findNameKey(item);
+        if (nameKey !== null) {
+          const updated = { ...item };
+          updated[nameKey] = `${prefix} ${item[nameKey]}`;
+          return updated;
+        }
+        const firstStrKey = Object.keys(item).find(k => typeof item[k] === 'string');
+        if (firstStrKey) {
+          const updated = { ...item };
+          updated[firstStrKey] = `${prefix} ${item[firstStrKey]}`;
+          return updated;
+        }
+      }
+      return item;
+    });
+
+    processedData = rebuildStructure(rawData, finalValues, structure);
+    renderOutput(processedData);
+    updateStats(processedData);
+    setStatus(statusEl, `✅ کلمه «${word}» به ${entries.length} مخاطب اضافه شد.`, 'ok');
+  }
+
+  function findNameKey(obj) {
+    if (!obj || typeof obj !== 'object') return null;
+    const candidates = ['name', 'Name', 'NAME', 'fullName', 'full_name',
+                        'contact', 'title', 'label', 'display', 'displayName',
+                        'اسم', 'نام', 'نام کامل'];
+    for (const key of candidates) {
+      if (typeof obj[key] === 'string') return key;
+    }
+    const firstStr = Object.keys(obj).find(k => typeof obj[k] === 'string');
+    return firstStr || null;
+  }
+
+  function renderOutput(data) {
+    try {
+      output.textContent = JSON.stringify(data, null, 2);
+    } catch (e) {
+      output.textContent = 'خطا در نمایش خروجی';
+    }
+  }
+
+  function updateStats(data) {
+    const entries = getEntries(data);
+    countStat.textContent = entries.length;
+    if (entries.length > 0) {
+      const first = entries[0].value;
+      let sample = '';
+      if (typeof first === 'string') sample = first;
+      else if (first && typeof first === 'object') {
+        const k = findNameKey(first);
+        sample = k ? String(first[k]) : JSON.stringify(first).slice(0, 40);
+      } else sample = String(first);
+      sampleStat.textContent = sample.length > 40 ? sample.slice(0, 40) + '…' : sample;
+    } else {
+      sampleStat.textContent = '—';
+    }
+  }
+
+  applyBtn.addEventListener('click', function() {
+    applyPrefix(wordInput.value);
+  });
+
+  downloadBtn.addEventListener('click', function() {
+    if (!processedData) {
+      setStatus(statusEl, '⚠️ ابتدا فایل بارگذاری و عملیات را اعمال کنید.', 'err');
+      return;
+    }
+    const blob = new Blob([JSON.stringify(processedData, null, 2)], {
+      type: 'application/json;charset=utf-8'
+    });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'contacts-updated.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus(statusEl, '⬇️ فایل JSON دانلود شد.', 'ok');
+  });
+
+  function dataToCsvRows(data) {
+    const entries = getEntries(data);
+    const isSimple = entries.every(e =>
+      typeof e.value === 'string' || typeof e.value === 'number'
+    );
+
+    if (isSimple) {
+      return {
+        headers: ['value'],
+        rows: entries.map(e => [String(e.value)])
+      };
+    }
+
+    const keySet = [];
+    entries.forEach(e => {
+      if (e.value && typeof e.value === 'object') {
+        Object.keys(e.value).forEach(k => {
+          if (!keySet.includes(k)) keySet.push(k);
+        });
+      }
+    });
+
+    const rows = entries.map(e => {
+      if (e.value && typeof e.value === 'object') {
+        return keySet.map(k => {
+          const v = e.value[k];
+          if (v === undefined || v === null) return '';
+          if (typeof v === 'object') return JSON.stringify(v);
+          return String(v);
+        });
+      }
+      return keySet.map(() => '');
+    });
+
+    return { headers: keySet, rows };
+  }
+
+  function csvEscape(val) {
+    const s = String(val ?? '');
+    if (/[",\n\r]/.test(s)) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  downloadCsvBtn.addEventListener('click', function() {
+    if (!processedData) {
+      setStatus(statusEl, '⚠️ ابتدا فایل بارگذاری و عملیات را اعمال کنید.', 'err');
+      return;
+    }
+
+    const { headers, rows } = dataToCsvRows(processedData);
+
+    const BOM = '\uFEFF';
+    const lines = [];
+    lines.push(headers.map(csvEscape).join(','));
+    rows.forEach(r => lines.push(r.map(csvEscape).join(',')));
+
+    const csvContent = BOM + lines.join('\r\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'contacts-updated.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus(statusEl, '⬇️ فایل CSV دانلود شد.', 'ok');
+  });
+
+  function dataToCvf(data) {
+    const entries = getEntries(data);
+    const isSimple = entries.every(e =>
+      typeof e.value === 'string' || typeof e.value === 'number'
+    );
+
+    if (isSimple) {
+      return entries.map(e => String(e.value)).join('\r\n');
+    }
+
+    const keySet = [];
+    entries.forEach(e => {
+      if (e.value && typeof e.value === 'object') {
+        Object.keys(e.value).forEach(k => {
+          if (!keySet.includes(k)) keySet.push(k);
+        });
+      }
+    });
+
+    const lines = entries.map(e => {
+      if (e.value && typeof e.value === 'object') {
+        return keySet.map(k => {
+          const v = e.value[k];
+          if (v === undefined || v === null) return '';
+          if (typeof v === 'object') return JSON.stringify(v);
+          return String(v).replace(/[\r\n]+/g, ' ');
+        }).join('|');
+      }
+      return '';
+    });
+
+    const headerLine = keySet.join('|');
+    return headerLine + '\r\n' + lines.join('\r\n');
+  }
+
+  downloadCvfBtn.addEventListener('click', function() {
+    if (!processedData) {
+      setStatus(statusEl, '⚠️ ابتدا فایل بارگذاری و عملیات را اعمال کنید.', 'err');
+      return;
+    }
+
+    const cvfContent = dataToCvf(processedData);
+    const blob = new Blob([cvfContent], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'contacts-updated.cvf';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    setStatus(statusEl, '⬇️ فایل CVF دانلود شد.', 'ok');
+  });
+
+  wordInput.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') applyBtn.click();
+  });
+
+})();
 </script>
 </body>
 </html>
