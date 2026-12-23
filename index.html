@@ -69,7 +69,6 @@
   .convert-result.err { background: #ffebee; color: #c62828; display: block; }
   .error-msg { color: #e53935; font-size: 13px; margin-top: 8px; display: none; }
 
-  /* دکمه ورود به ویرایشگر JSON */
   .editor-cta { background: linear-gradient(135deg, #6a1b9a 0%, #4a148c 100%); color: #fff; border-radius: 16px; padding: 22px 20px; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); margin-bottom: 20px; }
   .editor-cta h3 { margin-bottom: 8px; font-size: 1.15rem; }
   .editor-cta p { opacity: .9; font-size: 13px; margin-bottom: 14px; }
@@ -90,7 +89,6 @@
   }
   .print-area { display: none; }
 
-  /* =============== استایل‌های ویرایشگر JSON (اسکوپ‌شده) =============== */
   #jsonEditorApp {
     position: fixed;
     inset: 0;
@@ -118,8 +116,8 @@
   #jsonEditorApp .btn-success:hover { background: #16a34a; }
   #jsonEditorApp .btn-csv { background: #f59e0b; color: #0f172a; }
   #jsonEditorApp .btn-csv:hover { background: #d97706; }
-  #jsonEditorApp .btn-cvf { background: #a855f7; color: #fff; }
-  #jsonEditorApp .btn-cvf:hover { background: #9333ea; }
+  #jsonEditorApp .btn-vcf { background: #a855f7; color: #fff; }
+  #jsonEditorApp .btn-vcf:hover { background: #9333ea; }
   #jsonEditorApp .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
   #jsonEditorApp .btn-row button { flex: 1; min-width: 140px; }
   #jsonEditorApp #output { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; max-height: 400px; overflow: auto; font-family: 'Courier New', monospace; font-size: 0.9rem; white-space: pre-wrap; word-break: break-all; direction: ltr; text-align: left; }
@@ -137,7 +135,6 @@
 </head>
 <body>
 
-<!-- =============== دفترچه تلفن =============== -->
 <div id="phoneBookApp">
   <div class="container">
     <h1>📒 دفترچه تلفن</h1>
@@ -206,10 +203,9 @@
       <div class="convert-result" id="convertResult"></div>
     </div>
 
-    <!-- دکمه ورود به ویرایشگر JSON -->
     <div class="editor-cta">
       <h3>🔧 ابزار پیشرفته ویرایش JSON</h3>
-      <p>افزودن کلمه و شماره ترتیب به همه مخاطبین و خروجی JSON / CSV / CVF</p>
+      <p>افزودن کلمه و شماره ترتیب به همه مخاطبین و خروجی JSON / CSV / VCF</p>
       <button class="btn-editor" onclick="switchToJsonEditor()">🔧 ورود به ویرایشگر JSON مخاطبین</button>
     </div>
   </div>
@@ -232,7 +228,6 @@
   <div class="toast" id="toast"></div>
 </div>
 
-<!-- =============== ویرایشگر JSON =============== -->
 <div id="jsonEditorApp" style="display:none;">
   <div class="container">
     <button class="btn-back" onclick="switchToPhoneBook()">⬅️ بازگشت به دفترچه تلفن</button>
@@ -252,7 +247,7 @@
         <button class="btn-primary" id="applyBtn">✏️ اعمال و نمایش</button>
         <button class="btn-success" id="downloadBtn">⬇️ دانلود JSON</button>
         <button class="btn-csv" id="downloadCsvBtn">⬇️ دانلود CSV</button>
-        <button class="btn-cvf" id="downloadCvfBtn">⬇️ دانلود CVF</button>
+        <button class="btn-vcf" id="downloadVcfBtn">⬇️ دانلود VCF</button>
       </div>
 
       <div class="stats" id="statsBox">
@@ -269,7 +264,6 @@
   </div>
 </div>
 
-<!-- =============== اسکریپت دفترچه تلفن =============== -->
 <script>
 let contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
 let editIndex = -1;
@@ -787,10 +781,8 @@ function downloadBlob(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/* ================= شروع ================= */
 render();
 
-/* ================= سوییچ بین دفترچه و ویرایشگر JSON ================= */
 function switchToJsonEditor() {
   document.getElementById('phoneBookApp').style.display = 'none';
   document.getElementById('jsonEditorApp').style.display = 'block';
@@ -803,7 +795,6 @@ function switchToPhoneBook() {
 }
 </script>
 
-<!-- =============== اسکریپت ویرایشگر JSON =============== -->
 <script>
 (function() {
   const fileInput   = document.getElementById('fileInput');
@@ -811,7 +802,7 @@ function switchToPhoneBook() {
   const applyBtn    = document.getElementById('applyBtn');
   const downloadBtn = document.getElementById('downloadBtn');
   const downloadCsvBtn = document.getElementById('downloadCsvBtn');
-  const downloadCvfBtn = document.getElementById('downloadCvfBtn');
+  const downloadVcfBtn = document.getElementById('downloadVcfBtn');
   const output      = document.getElementById('output');
   const statusEl    = document.getElementById('status');
   const fileStatus  = document.getElementById('fileStatus');
@@ -1114,7 +1105,7 @@ function switchToPhoneBook() {
     setStatus(statusEl, '⬇️ فایل CSV دانلود شد.', 'ok');
   });
 
-  function dataToCvf(data) {
+  function dataToVcf(data) {
     const entries = getEntries(data);
     const isSimple = entries.every(e =>
       typeof e.value === 'string' || typeof e.value === 'number'
@@ -1149,23 +1140,23 @@ function switchToPhoneBook() {
     return headerLine + '\r\n' + lines.join('\r\n');
   }
 
-  downloadCvfBtn.addEventListener('click', function() {
+  downloadVcfBtn.addEventListener('click', function() {
     if (!processedData) {
       setStatus(statusEl, '⚠️ ابتدا فایل بارگذاری و عملیات را اعمال کنید.', 'err');
       return;
     }
 
-    const cvfContent = dataToCvf(processedData);
-    const blob = new Blob([cvfContent], { type: 'text/plain;charset=utf-8' });
+    const vcfContent = dataToVcf(processedData);
+    const blob = new Blob([vcfContent], { type: 'text/vcard;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'contacts-updated.cvf';
+    a.download = 'contacts-updated.vcf';
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    setStatus(statusEl, '⬇️ فایل CVF دانلود شد.', 'ok');
+    setStatus(statusEl, '⬇️ فایل VCF دانلود شد.', 'ok');
   });
 
   wordInput.addEventListener('keydown', function(e) {
