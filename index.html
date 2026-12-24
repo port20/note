@@ -240,7 +240,7 @@
     </div>
 
     <div class="card" id="actionCard" style="opacity:.4; pointer-events:none;">
-      <label>۲. کلمه‌ای که به اول همه مخاطبین اضافه شود + شماره ترتیب:</label>
+      <label>۲. کلمه‌ای که به اول همه مخاطبین اضافه شود:</label>
       <input type="text" id="wordInput" placeholder="مثلاً: rajab" dir="ltr" style="text-align:left;">
 
       <div class="btn-row" style="margin-top:14px;">
@@ -906,43 +906,9 @@ function switchToPhoneBook() {
     const structure = detectStructure(rawData);
     const entries = getEntries(rawData);
 
-    let counter = 1;
-    const newValues = entries.map(entry => {
-      const item = entry.value;
-
-      if (typeof item === 'string') {
-        return `${word}${counter} ${item}`;
-      }
-
-      if (typeof item === 'number') {
-        return `${word}${counter} ${item}`;
-      }
-
-      if (item && typeof item === 'object') {
-        const nameKey = findNameKey(item);
-        if (nameKey !== null) {
-          const originalName = item[nameKey];
-          const updated = { ...item };
-          updated[nameKey] = `${word}${counter} ${originalName}`;
-          return updated;
-        }
-        const firstStrKey = Object.keys(item).find(k => typeof item[k] === 'string');
-        if (firstStrKey) {
-          const updated = { ...item };
-          updated[firstStrKey] = `${word}${counter} ${item[firstStrKey]}`;
-          return updated;
-        }
-        return item;
-      }
-
-      return item;
-    });
-
-    let c = 1;
     const finalValues = entries.map(entry => {
       const item = entry.value;
-      const prefix = `${word}${c}`;
-      c++;
+      const prefix = word;
 
       if (typeof item === 'string') {
         return `${prefix} ${item}`;
